@@ -1,5 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { Provider } from 'react-redux';
+import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import App from './App';
 import { baseApi } from './store/api/baseApi';
@@ -78,47 +77,20 @@ describe('App', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders the API URL and updates the counter', async () => {
-    render(
-      <Provider store={store}>
-        <App />
-      </Provider>,
-    );
+  it('renders the default reading layout', () => {
+    render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'GET /content/7' }))
+    expect(screen.getByRole('navigation', { name: 'ページ一覧' }))
       .toBeInTheDocument();
-
-    expect(screen.getByText('NCDC Recruit')).toBeInTheDocument();
-    expect(screen.getByText('http://localhost:3000')).toBeInTheDocument();
-    expect(screen.getByText('Count: 0')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Increment' }));
-    expect(screen.getByText('Count: 1')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Decrement' }));
-    expect(screen.getByText('Count: 0')).toBeInTheDocument();
-  });
-
-  it('fetches and displays the content list and details on page load', async () => {
-    render(
-      <Provider store={store}>
-        <App />
-      </Provider>,
-    );
-
-    expect(await screen.findByRole('heading', { name: 'GET /content/7' }))
+    expect(screen.getByRole('heading', { level: 1, name: '坊ちゃん' }))
       .toBeInTheDocument();
-    const detailSection = screen
-      .getByRole('heading', { name: 'GET /content/7' })
-      .closest('section');
-
-    if (!detailSection) {
-      throw new Error('Content detail section was not rendered');
-    }
-
+    expect(screen.getByText('ServiceName')).toBeInTheDocument();
+    expect(screen.getByText('羅生門')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit title' }))
+      .toBeInTheDocument();
     expect(
-      await within(detailSection).findByText(/"title": "Fetched title"/),
-    ).toBeInTheDocument();
+      screen.getAllByText(/親譲りの無鉄砲で小供の時から損ばかりしている/),
+    ).toHaveLength(6);
   });
 
   it('updates and removes content in the Redux API cache', async () => {
