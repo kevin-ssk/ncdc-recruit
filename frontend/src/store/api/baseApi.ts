@@ -61,41 +61,6 @@ export const baseApi = createApi({
               { type: 'Content', id },
               { type: 'Content', id: 'LIST' },
             ],
-      onQueryStarted: async ({ id, title, body }, { dispatch, queryFulfilled }) => {
-        const listPatch = dispatch(
-          baseApi.util.updateQueryData('getContents', undefined, (draft) => {
-            const content = draft.find((item) => item.id === id);
-            if (content) {
-              content.title = title;
-              content.body = body;
-            }
-          }),
-        );
-        const detailPatch = dispatch(
-          baseApi.util.updateQueryData('getContent', id, (draft) => {
-            draft.title = title;
-            draft.body = body;
-          }),
-        );
-
-        try {
-          const { data } = await queryFulfilled;
-          dispatch(
-            baseApi.util.updateQueryData('getContents', undefined, (draft) => {
-              const index = draft.findIndex((item) => item.id === id);
-              if (index !== -1) {
-                draft[index] = data;
-              }
-            }),
-          );
-          dispatch(
-            baseApi.util.updateQueryData('getContent', id, () => data),
-          );
-        } catch {
-          listPatch.undo();
-          detailPatch.undo();
-        }
-      },
     }),
     deleteContent: builder.mutation<void, number>({
       query: (id) => ({

@@ -1,5 +1,15 @@
 :root {
-  font-family: Arial, "Noto Sans JP", "Yu Gothic", sans-serif;
+  --font-family-base: "Noto Sans JP", "Yu Gothic", "Hiragino Kaku Gothic ProN",
+    Meiryo, sans-serif;
+  --font-size-title: 24px;
+  --font-size-body: 16px;
+  --font-size-caption: 12px;
+  --font-size-minimum: 10px;
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
   color: #333;
   background: #fff;
   font-synthesis: none;
@@ -55,8 +65,8 @@ a {
 
 .brand-name {
   color: #1a1a1a;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
   line-height: 24px;
   white-space: nowrap;
 }
@@ -73,23 +83,153 @@ a {
   list-style: none;
 }
 
-.page-link {
-  display: flex;
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.25;
+}
+
+.button:focus-visible {
+  outline: 2px solid #1e6daf;
+  outline-offset: 2px;
+}
+
+.button-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.button-label {
+  display: block;
+}
+
+.button--wide,
+.button--compact {
+  flex-direction: column;
+  font-size: var(--font-size-minimum);
+  font-weight: var(--font-weight-bold);
+  line-height: 10px;
+}
+
+.button--wide {
+  width: 90px;
+  height: 40px;
+  padding: 0 8px;
+}
+
+.button--compact {
+  width: 40px;
+  height: 40px;
+}
+
+.button--icon {
+  width: 24px;
+  height: 24px;
+  background: transparent;
+}
+
+.button--menu {
   width: 240px;
   height: 44px;
-  align-items: center;
+  justify-content: flex-start;
   padding: 0 10px;
-  border-radius: 4px;
+  background: transparent;
   color: #333;
-  font-size: 16px;
-  font-weight: 400;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  text-align: left;
   white-space: nowrap;
 }
 
-.page-link.is-active {
+.button--menu .button-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.button--primary {
+  background: #4cb3f8;
+  color: #fff;
+}
+
+.button--primary:hover:not(:disabled) {
+  background: #3c8ec4;
+}
+
+.button--primary:active:not(:disabled) {
+  background: #347cab;
+}
+
+.button--outline {
+  border: 2px solid #4cb3f8;
+  background: #fff;
+  color: #4cb3f8;
+}
+
+.button--outline:hover:not(:disabled) {
+  background: #ccc;
+}
+
+.button--outline:active:not(:disabled) {
+  background: #b3b3b3;
+}
+
+.button--secondary {
+  background: #b3b3b3;
+  color: #fff;
+}
+
+.button--secondary:hover:not(:disabled) {
+  background: #999;
+}
+
+.button--secondary:active:not(:disabled) {
+  background: #808080;
+}
+
+.button--icon:hover:not(:disabled) {
+  background: #e6e6e6;
+}
+
+.button--icon:active:not(:disabled) {
+  background: #ccc;
+}
+
+.button--menu.is-active {
   background: #f5f8fa;
   color: #32a8f8;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
+}
+
+.page-menu-item {
+  position: relative;
+}
+
+.page-link.is-menu-editing {
+  padding-right: 38px;
+}
+
+.page-delete-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
 }
 
 .sidebar-actions {
@@ -103,29 +243,16 @@ a {
   background: #f6f8fa;
 }
 
-.edit-button {
-  display: inline-flex;
-  width: 90px;
-  height: 40px;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 4px;
-  background: #4cb3f8;
-  color: #fff;
-  cursor: default;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 10px;
+.sidebar-actions.is-editing-menu {
+  justify-content: space-between;
+  padding-left: 40px;
 }
 
-.edit-button img {
-  width: 24px;
-  height: 24px;
-  flex: none;
+.sidebar-action-error {
+  margin: 0;
+  padding: 8px 12px;
+  color: #b42318;
+  font-size: var(--font-size-caption);
 }
 
 .main-area {
@@ -161,17 +288,43 @@ a {
   margin: 0;
   margin-right: 50px;
   color: #333;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
   line-height: 40px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.workspace > .edit-button {
+.title-input {
+  width: 100%;
+  height: 40px;
+  min-width: 0;
+  margin-right: 16px;
+  padding: 0 12px;
+  border: 2px solid #4cb3f8;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 40px;
+  outline: none;
+}
+
+.title-edit-actions {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+
+.content-edit-toggle {
   position: absolute;
   top: 90px;
   right: 30px;
+}
+
+.content-edit-toggle.is-editing {
+  top: 30px;
 }
 
 .content-card {
@@ -184,11 +337,26 @@ a {
   padding: 20px 30px;
   border-radius: 8px;
   background: #fff;
-  font-size: 16px;
-  font-weight: 400;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
   line-height: 28px;
   scrollbar-color: #b3b3b3 transparent;
   scrollbar-width: thin;
+}
+
+.content-editor {
+  border: 1px solid #4cb3f8;
+  color: #333;
+  font-family: inherit;
+  resize: none;
+}
+
+.content-edit-actions {
+  position: absolute;
+  top: 90px;
+  right: 30px;
+  display: flex;
+  gap: 10px;
 }
 
 .content-card p {
@@ -208,7 +376,7 @@ a {
   padding: 0 40px;
   background: #fff;
   color: #333;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   line-height: 17px;
 }
 
@@ -253,7 +421,7 @@ a {
     width: calc(100% - 120px);
   }
 
-  .workspace > .edit-button {
+  .content-edit-toggle {
     right: 24px;
   }
 
@@ -322,11 +490,11 @@ a {
     font-size: 20px;
   }
 
-  .work-heading .edit-button {
+  .work-heading .button--wide {
     display: none;
   }
 
-  .workspace > .edit-button {
+  .content-edit-toggle {
     display: none;
   }
 
@@ -337,6 +505,17 @@ a {
     left: 16px;
     width: auto;
     padding: 20px;
+  }
+
+  .content-editor {
+    right: 70px;
+  }
+
+  .content-edit-actions {
+    top: 76px;
+    right: 16px;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .site-footer {

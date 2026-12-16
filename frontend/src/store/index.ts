@@ -1,10 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
-import counterReducer from './counterSlice';
+import pageReducer from './pageSlice';
+import pagesReducer from './pagesSlice';
 import { baseApi } from './api/baseApi';
 
 export const store = configureStore({
   reducer: {
-    counter: counterReducer,
+    page: pageReducer,
+    pages: pagesReducer,
     [baseApi.reducerPath]: baseApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
