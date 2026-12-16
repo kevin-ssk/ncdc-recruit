@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { setFocus } from '../store/focusSlice';
 import { setSelectedPage } from '../store/pageSlice';
 import { updatePage } from '../store/pagesSlice';
 import { useUpdateContentMutation } from '../store/api/baseApi';
@@ -13,7 +14,9 @@ interface MainAreaProps {
 
 function MainArea({ error }: MainAreaProps) {
   const selectedPage = useAppSelector((state) => state.page.selectedPage);
+  const pages = useAppSelector((state) => state.pages);
   const dispatch = useAppDispatch();
+  const canEditTitle = pages.some((page) => page.id === selectedPage.id);
   const [updateContent, { error: updateError, isLoading: isSavingTitle }] =
     useUpdateContentMutation();
   const [isTitleEditing, setIsTitleEditing] = useState(false);
@@ -21,20 +24,22 @@ function MainArea({ error }: MainAreaProps) {
 
   const startTitleEdit = () => {
     setTitleDraft(selectedPage.title ?? '');
+    dispatch(setFocus('title'));
     setIsTitleEditing(true);
   };
 
   const cancelTitleEdit = () => {
     setTitleDraft(selectedPage.title ?? '');
+    dispatch(setFocus(undefined));
     setIsTitleEditing(false);
   };
 
-  const saveTitleEdit = async () => {
-    if (!isValidTitle(titleDraft)) {
+  const saveTitleEdit = async (draft: string) => {
+    if (!isValidTitle(draft)) {
       return;
     }
 
-    const nextTitle = titleDraft.trim();
+    const nextTitle = draft.trim();
 
     const result = await updateContent({
       id: selectedPage.id,
@@ -47,6 +52,7 @@ function MainArea({ error }: MainAreaProps) {
 
     dispatch(setSelectedPage(result.data));
     dispatch(updatePage(result.data));
+    dispatch(setFocus(undefined));
     setIsTitleEditing(false);
   };
 
@@ -65,9 +71,10 @@ function MainArea({ error }: MainAreaProps) {
           onCancelEdit={cancelTitleEdit}
           onSaveEdit={saveTitleEdit}
           isSaving={isSavingTitle}
+          isEditDisabled={!canEditTitle}
         />
 
-        <Content />
+        {canEditTitle ? <Content /> : <p>表示するものはありません</p>}
       </section>
 
       <footer className="site-footer">

@@ -3,7 +3,8 @@ import editIcon from '../assets/img/icon/edit.svg';
 import logoIcon from '../assets/img/icon/logo.svg';
 import doneIcon from '../assets/img/icon/done.svg';
 import plusIcon from '../assets/img/icon/+.svg';
-import { useAppDispatch } from '../store/hooks';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { selectFocus, setFocus } from '../store/focusSlice';
 import { setSelectedPage } from '../store/pageSlice';
 import { useCreateContentMutation } from '../store/api/baseApi';
 import Button from './Button';
@@ -12,6 +13,7 @@ import MainMenuItems from './MainMenuItems';
 function Sidebar() {
   const [isEditingMenu, setIsEditingMenu] = useState(false);
   const dispatch = useAppDispatch();
+  const focus = useAppSelector(selectFocus);
   const [createContent, { error: createError, isLoading: isCreating }] =
     useCreateContentMutation();
 
@@ -23,7 +25,11 @@ function Sidebar() {
   };
 
   return (
-    <aside className={`sidebar${isEditingMenu ? ' is-editing-menu' : ''}`}>
+    <aside
+      className={`sidebar${isEditingMenu ? ' is-editing-menu' : ''}${
+        focus !== undefined && focus !== 'sidebar' ? ' focus-disabled' : ''
+      }`}
+    >
       <div className="brand" aria-label="ServiceName">
         <img className="brand-logo" src={logoIcon} alt="" />
         <span className="brand-name">ServiceName</span>
@@ -58,7 +64,11 @@ function Sidebar() {
           size="wide"
           type="button"
           aria-label={isEditingMenu ? 'Done editing pages' : 'Edit pages'}
-          onClick={() => setIsEditingMenu((editing) => !editing)}
+          onClick={() => {
+            const nextIsEditingMenu = !isEditingMenu;
+            setIsEditingMenu(nextIsEditingMenu);
+            dispatch(setFocus(nextIsEditingMenu ? 'sidebar' : undefined));
+          }}
           icon={isEditingMenu ? doneIcon : editIcon}
         >
           {isEditingMenu ? 'Done' : 'Edit'}

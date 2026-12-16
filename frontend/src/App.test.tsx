@@ -10,6 +10,7 @@ import { Provider } from 'react-redux';
 import App from './App';
 import { baseApi } from './store/api/baseApi';
 import { store } from './store';
+import { selectFocus, setFocus } from './store/focusSlice';
 import { setSelectedPage } from './store/pageSlice';
 import { resetPages, setPages } from './store/pagesSlice';
 import MainMenuItems from './components/MainMenuItems';
@@ -42,6 +43,7 @@ describe('App', () => {
 
   beforeEach(() => {
     store.dispatch({ type: 'counter/reset' });
+    store.dispatch(setFocus(undefined));
     store.dispatch(setSelectedPage(selectedPage));
     store.dispatch(resetPages());
     store.dispatch(baseApi.util.resetApiState());
@@ -153,6 +155,44 @@ describe('App', () => {
     expect(screen.getByText('Fetched body')).toBeInTheDocument();
   });
 
+  it('selects the first fetched page on startup', async () => {
+    const secondPage = { ...content, id: 8, title: 'Second page' };
+    serverContents = [content, secondPage];
+    store.dispatch(setSelectedPage(secondPage));
+
+    render(
+      <Provider store={store}>
+        <App />
+      </Provider>,
+    );
+
+    await waitFor(() => {
+      expect(store.getState().pages).toEqual([content, secondPage]);
+      expect(store.getState().page.selectedPage).toEqual(content);
+    });
+  });
+
+  it('leaves the selected page unchanged and shows an empty state when no pages exist', async () => {
+    serverContents = [];
+
+    render(
+      <Provider store={store}>
+        <App />
+      </Provider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        baseApi.endpoints.getContents.select()(store.getState()).isSuccess,
+      ).toBe(true);
+    });
+
+    expect(store.getState().pages).toEqual([]);
+    expect(store.getState().page.selectedPage).toEqual(selectedPage);
+    expect(screen.queryByRole('button', { name: 'Edit title' })).toBeNull();
+    expect(screen.getByText('表示するものはありません')).toBeInTheDocument();
+  });
+
   it('enters menu edit mode and supports deleting and creating pages', async () => {
     render(
       <Provider store={store}>
@@ -166,6 +206,13 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit pages' }));
 
+    expect(selectFocus(store.getState())).toBe('sidebar');
+    expect(document.querySelector('.work-heading')).toHaveClass(
+      'focus-disabled',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Edit text' }).parentElement,
+    ).toHaveClass('focus-disabled');
     expect(
       screen.getByRole('button', { name: 'Done editing pages' }),
     ).toBeInTheDocument();
@@ -197,6 +244,9 @@ describe('App', () => {
       expect(store.getState().pages).toHaveLength(0);
     });
     expect(store.getState().page.selectedPage.title).toBe('');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Done editing pages' }));
+    expect(selectFocus(store.getState())).toBeUndefined();
   });
 
   it('does not render the content when the body is null', () => {
@@ -248,7 +298,15 @@ describe('App', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Edit text' }));
 
+    expect(selectFocus(store.getState())).toBe('content');
+    expect(document.querySelector('.work-heading')).toHaveClass(
+      'focus-disabled',
+    );
+    expect(screen.getByRole('button', { name: 'Edit title' })).toBeDisabled();
+    expect(document.querySelector('.sidebar')).toHaveClass('focus-disabled');
     const bodyInput = screen.getByRole('textbox', { name: 'Content' });
+    expect(screen.queryByRole('button', { name: 'Edit text' }))
+      .not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cancel content edit' }))
       .toBeInTheDocument();
     fireEvent.change(bodyInput, {
@@ -264,6 +322,7 @@ describe('App', () => {
         '更新した本文の内容です',
       );
     });
+    expect(selectFocus(store.getState())).toBeUndefined();
     expect(screen.getByText('更新した本文の内容です')).toBeInTheDocument();
   });
 
@@ -278,6 +337,11 @@ describe('App', () => {
       expect(store.getState().pages).toEqual([content]);
     });
     fireEvent.click(screen.getByRole('button', { name: 'Edit title' }));
+    expect(selectFocus(store.getState())).toBe('title');
+    expect(document.querySelector('.sidebar')).toHaveClass('focus-disabled');
+    expect(
+      screen.getByRole('button', { name: 'Edit text' }).parentElement,
+    ).toHaveClass('focus-disabled');
     const titleInput = screen.getByRole('textbox', { name: 'Title' });
     fireEvent.change(titleInput, { target: { value: '坊っちゃん' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save title' }));
@@ -286,6 +350,7 @@ describe('App', () => {
       expect(store.getState().page.selectedPage.title).toBe('坊っちゃん');
       expect(store.getState().pages[0].title).toBe('坊っちゃん');
     });
+    expect(selectFocus(store.getState())).toBeUndefined();
     expect(screen.getByRole('heading', { level: 1, name: '坊っちゃん' }))
       .toBeInTheDocument();
     expect(screen.getByRole('article', { name: '坊っちゃん本文' }))
